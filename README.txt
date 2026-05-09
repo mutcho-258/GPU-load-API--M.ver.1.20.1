@@ -1,46 +1,97 @@
+# GPU Load API (Minecraft Forge Mod API)
 
-Source installation information for modders
--------------------------------------------
-This code follows the Minecraft Forge installation methodology. It will apply
-some small patches to the vanilla MCP source code, giving you and it access 
-to some of the data and functions you need to build a successful mod.
+This is the official API for the "GPU Load" mod, designed to allow other Minecraft Forge mods to easily offload computationally intensive tasks to the GPU using Compute Shaders.
 
-Note also that the patches are built against "un-renamed" MCP source code (aka
-SRG Names) - this means that you will not be able to read them directly against
-normal code.
+## Overview
+The GPU Load API provides a standardized interface for:
+* Checking GPU compatibility and feature support.
+* Compiling and registering custom Compute Shaders.
+* Executing (dispatching) shaders on the GPU.
+* Accessing GPU hardware information.
 
-Setup Process:
-==============================
+## Developer Guide
 
-Step 1: Open your command-line and browse to the folder where you extracted the zip file.
+### 1. Adding Dependency
+To use this API in your mod development, add the `gpu-load-API` jar to your project's dependencies.
 
-Step 2: You're left with a choice.
-If you prefer to use Eclipse:
-1. Run the following command: `./gradlew genEclipseRuns`
-2. Open Eclipse, Import > Existing Gradle Project > Select Folder 
-   or run `gradlew eclipse` to generate the project.
+### 2. Accessing the API
+You can access the API features through the `GPULoaderAPI` entry point:
 
-If you prefer to use IntelliJ:
-1. Open IDEA, and import project.
-2. Select your build.gradle file and have it import.
-3. Run the following command: `./gradlew genIntellijRuns`
-4. Refresh the Gradle Project in IDEA if required.
+```java
+IGPUComputeAPI api = GPULoaderAPI.getInstance();
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can 
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-(this does not affect your code) and then start the process again.
+if (GPULoaderAPI.isAvailable()) {
+    // The GPU Load mod is installed and the API is ready.
+    if (api.isSupported()) {
+        // Compute Shaders are supported by the hardware.
+    }
+}
+```
 
-Mapping Names:
-=============================
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license, if you do not agree with it you can change your mapping names to other crowdsourced names in your 
-build.gradle. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/MinecraftForge/MCPConfig/blob/master/Mojang.md
+### 3. Registering and Using Shaders
+```java
+ResourceLocation myShaderId = new ResourceLocation("yourmod", "my_compute_shader");
+String source = "... GLSL source code ...";
 
-Additional Resources: 
-=========================
-Community Documentation: https://docs.minecraftforge.net/en/1.20.1/gettingstarted/
-LexManos' Install Video: https://youtu.be/8VEdtQLuLO0
-Forge Forums: https://forums.minecraftforge.net/
-Forge Discord: https://discord.minecraftforge.net/
+// Register the shader
+api.registerShader(myShaderId, source);
+
+// Dispatch the shader (must be called on the Render Thread)
+api.dispatchShader(myShaderId, groupsX, groupsY, groupsZ);
+```
+
+## Runtime Requirement
+This API is a "thin" interface. For the GPU functionality to work at runtime, the main **GPU Load** mod must be installed in the user's `mods/` folder.
+
+## License
+MIT License (see the LICENSE.txt file for details)
+
+---
+
+# GPU Load API (日本語)
+
+このプロジェクトは「GPU Load」Modの公式APIです。他のMod開発者がCompute Shaderを使用して、重い計算処理をGPUに簡単にオフロードできるように設計されています。
+
+## 概要
+GPU Load APIは、以下の機能への標準化されたインターフェースを提供します。
+* GPUの互換性と機能サポートの確認。
+* カスタムCompute Shaderのコンパイルと登録。
+* GPU上でのシェーダーの実行（ディスパッチ）。
+* GPUハードウェア情報の取得。
+
+## 開発者ガイド
+
+### 1. 依存関係の追加
+あなたのMod開発でこのAPIを使用するには、`gpu-load-API` のJARファイルをプロジェクトの依存関係に追加してください。
+
+### 2. APIへのアクセス
+`GPULoaderAPI` エントリポイントを通じてAPI機能にアクセスできます。
+
+```java
+IGPUComputeAPI api = GPULoaderAPI.getInstance();
+
+if (GPULoaderAPI.isAvailable()) {
+    // GPU Load本体が導入されており、APIが利用可能です。
+    if (api.isSupported()) {
+        // ハードウェアがCompute Shaderをサポートしています。
+    }
+}
+```
+
+### 3. シェーダーの登録と使用
+```java
+ResourceLocation myShaderId = new ResourceLocation("yourmod", "my_compute_shader");
+String source = "... GLSLソースコード ...";
+
+// シェーダーを登録
+api.registerShader(myShaderId, source);
+
+// シェーダーを実行 (レンダースレッドで呼び出す必要があります)
+api.dispatchShader(myShaderId, groupsX, groupsY, groupsZ);
+```
+
+## 実行時の要件
+このAPIはインターフェースのみを提供します。実行時に実際にGPU機能を利用するには、メインの **GPU Load** Modが `mods/` フォルダにインストールされている必要があります。
+
+## ライセンス
+MIT License (詳細は LICENSE.txt を参照してください)
