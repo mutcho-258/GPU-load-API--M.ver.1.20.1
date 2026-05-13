@@ -88,4 +88,16 @@ public interface IGPUComputeAPI {
      * @return 内蔵GPUの場合true
      */
     boolean isIntegratedGPU();
+
+    /**
+     * 指定したサイズの Persistent Mapped Buffer を作成します。
+     * 内部で Upload 用と Readback 用のバッファがダブルバッファリングとして構築されます。
+     *
+     * @param inputCapacity バイト単位の入力（CPU→GPU）バッファサイズ
+     * @param outputCapacity バイト単位の出力（GPU→CPU）バッファサイズ
+     * @return 初期化前の {@link IPersistentBuffer} インスタンス。利用前に {@link IPersistentBuffer#init()} を呼ぶ必要があります。
+     */
+    default IPersistentBuffer createPersistentBuffer(int inputCapacity, int outputCapacity) {
+        throw new UnsupportedOperationException("Persistent Buffer is not supported in this API implementation.");
+    }
 }

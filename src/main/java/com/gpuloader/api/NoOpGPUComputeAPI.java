@@ -69,4 +69,20 @@ final class NoOpGPUComputeAPI implements IGPUComputeAPI {
     public boolean isIntegratedGPU() {
         return false;
     }
+
+    @Override
+    public IPersistentBuffer createPersistentBuffer(int inputCapacity, int outputCapacity) {
+        return new IPersistentBuffer() {
+            @Override public void init() {}
+            @Override public java.nio.ByteBuffer getWriteInputBuffer() { return null; }
+            @Override public void bindInputBuffer(int bindingPoint) {}
+            @Override public void bindOutputBuffer(int bindingPoint) {}
+            @Override public void insertOutputFence() {}
+            @Override public void swap() {}
+            @Override public java.nio.ByteBuffer tryReadOutput(long timeoutNanos) { return null; }
+            @Override public void finishRead() {}
+            @Override public boolean isInitialized() { return false; }
+            @Override public void cleanup() {}
+        };
+    }
 }
